@@ -1,10 +1,13 @@
 ﻿
 #include "NemesisHeroCharacter.h"
-
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Project_Nemesis/NemesisGameplayTags.h"
+#include "Project_Nemesis/Components/Input/NemesisInputComponent.h"
+#include "Project_Nemesis/DataAssets/Input/InputConfigDataAsset.h"
 
 ANemesisHeroCharacter::ANemesisHeroCharacter()
 {
@@ -36,5 +39,51 @@ void ANemesisHeroCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+}
+
+void ANemesisHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	checkf(InputConfigDataAsset, TEXT("Forgot to assign a valid data asset for input config"));
+	
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetController<APlayerController>()->GetLocalPlayer());
+	check(Subsystem);
+	
+	Subsystem->AddMappingContext(InputConfigDataAsset->DefaultMappingContext, 0);
+	
+	UNemesisInputComponent* NemesisInputComponent = CastChecked<UNemesisInputComponent>(PlayerInputComponent);
+	NemesisInputComponent->BindNativeInputAction(InputConfigDataAsset, NemesisGameplayTags::InputTag_Move, ETriggerEvent::Triggered, this, &ThisClass::Input_Move);
+	NemesisInputComponent->BindNativeInputAction(InputConfigDataAsset, NemesisGameplayTags::InputTag_Look, ETriggerEvent::Triggered, this, &ThisClass::Input_Look);
+}
+
+void ANemesisHeroCharacter::Input_Move(const FInputActionValue& Value)
+{
+	const FVector2D MovementVector = Value.Get<FVector2D>();
+	const FRotator MovementRotation(0.f, Controller->GetControlRotation().Yaw, 0.f);
+	
+	if (MovementVector.Y != 0.f)
+	{
+		const FVector Forward = MovementRotation.RotateVector(FVector::ForwardVector);
+		AddMovementInput(Forward, MovementVector.Y);
+	}
+	
+	if (MovementVector.X != 0.f)
+	{
+		const FVector Right = MovementRotation.RotateVector(FVector::RightVector);
+		AddMovementInput(Right, MovementVector.X);
+	}
+}
+
+void ANemesisHeroCharacter::Input_Look(const FInputActionValue& Value)
+{
+	const FVector2D LookVector = Value.Get<FVector2D>();
+	
+	if (LookVector.X != 0.f)
+	{
+		AddControllerYawInput(LookVector.X);
+	}
+	if (LookVector.Y != 0.f)
+	{
+		AddControllerPitchInput(LookVector.Y);
+	}
 }
 
