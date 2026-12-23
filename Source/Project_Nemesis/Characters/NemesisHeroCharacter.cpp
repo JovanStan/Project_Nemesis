@@ -55,6 +55,7 @@ void ANemesisHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInp
 	NemesisInputComponent->BindNativeInputAction(InputConfigDataAsset, NemesisGameplayTags::InputTag_Look, ETriggerEvent::Triggered, this, &ThisClass::Input_Look);
 }
 
+
 void ANemesisHeroCharacter::Input_Move(const FInputActionValue& Value)
 {
 	const FVector2D MovementVector = Value.Get<FVector2D>();
