@@ -8,6 +8,7 @@
 #include "Project_Nemesis/NemesisGameplayTags.h"
 #include "Project_Nemesis/Components/Input/NemesisInputComponent.h"
 #include "Project_Nemesis/DataAssets/Input/InputConfigDataAsset.h"
+#include "Project_Nemesis/DataAssets/StartupData/StartupDataBase.h"
 
 ANemesisHeroCharacter::ANemesisHeroCharacter()
 {
@@ -39,6 +40,19 @@ void ANemesisHeroCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+}
+
+void ANemesisHeroCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	
+	if (!CharacterStartupData.IsNull())
+	{
+		if (UStartupDataBase* LoadedData = CharacterStartupData.LoadSynchronous())
+		{
+			LoadedData->GiveToAbilitySystemComponent(AbilitySystemComponent);
+		}
+	}
 }
 
 void ANemesisHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

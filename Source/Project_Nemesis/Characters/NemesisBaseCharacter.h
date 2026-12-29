@@ -7,6 +7,7 @@
 #include "NemesisBaseCharacter.generated.h"
 
 
+class UStartupDataBase;
 class UNemesisAttributeSet;
 class UNemesisAbilitySystemComponent;
 
@@ -31,6 +32,8 @@ protected:
 	TObjectPtr<UNemesisAbilitySystemComponent> AbilitySystemComponent;
 	UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "AbilitySystem")
 	TObjectPtr<UNemesisAttributeSet> AttributeSet;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CharacterData")
+	TSoftObjectPtr<UStartupDataBase> CharacterStartupData;
 	
 public:
 	FORCEINLINE UNemesisAttributeSet* GetAttributeSet() const { return AttributeSet; }
